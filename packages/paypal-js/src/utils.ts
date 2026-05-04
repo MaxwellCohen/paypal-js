@@ -81,31 +81,32 @@ export function processOptions(options: PayPalScriptOptions): {
 
   const optionsWithStringIndex = rest as PayPalScriptOptionsWithStringIndex;
 
-  const { queryParams, attributes } = Object.keys(optionsWithStringIndex)
-    .filter((key) => {
-      return (
-        typeof optionsWithStringIndex[key] !== "undefined" &&
-        optionsWithStringIndex[key] !== null &&
-        optionsWithStringIndex[key] !== ""
-      );
-    })
-    .reduce(
-      (accumulator, key) => {
-        const value = optionsWithStringIndex[key].toString();
-        key = camelCaseToKebabCase(key);
-
-        if (key.substring(0, 4) === "data" || key === "crossorigin") {
-          accumulator.attributes[key] = value;
-        } else {
-          accumulator.queryParams[key] = value;
-        }
+  const { queryParams, attributes } = Object.keys(
+    optionsWithStringIndex,
+  ).reduce(
+    (accumulator, key) => {
+      if (
+        optionsWithStringIndex[key] === undefined ||
+        optionsWithStringIndex[key] === null ||
+        optionsWithStringIndex[key] === ""
+      ) {
         return accumulator;
-      },
-      {
-        queryParams: {} as StringMap,
-        attributes: {} as StringMap,
-      },
-    );
+      }
+      const value = optionsWithStringIndex[key].toString();
+      key = camelCaseToKebabCase(key);
+
+      if (key.substring(0, 4) === "data" || key === "crossorigin") {
+        accumulator.attributes[key] = value;
+      } else {
+        accumulator.queryParams[key] = value;
+      }
+      return accumulator;
+    },
+    {
+      queryParams: {} as StringMap,
+      attributes: {} as StringMap,
+    },
+  );
 
   if (
     queryParams["merchant-id"] &&
@@ -121,9 +122,11 @@ export function processOptions(options: PayPalScriptOptions): {
   };
 }
 
+function replacer(match: string, indexOfMatch?: number): string {
+  return (indexOfMatch ? "-" : "") + match.toLowerCase();
+}
+
 export function camelCaseToKebabCase(str: string): string {
-  const replacer = (match: string, indexOfMatch?: number) =>
-    (indexOfMatch ? "-" : "") + match.toLowerCase();
   return str.replace(/[A-Z]+(?![a-z])|[A-Z]/g, replacer);
 }
 
